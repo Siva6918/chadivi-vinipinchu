@@ -1,0 +1,10 @@
+{
+  "description": "Reads printed pages aloud in Indian languages, explains documents, listens to learners practice reading, and sets voice reminders—designed for children and elders with limited literacy in rural India.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

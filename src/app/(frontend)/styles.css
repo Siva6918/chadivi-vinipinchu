@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'DM Sans', 'Noto Sans Telugu', sans-serif;
+  --color-ink: #293c36;
+  --color-muted: #67736a;
+  --color-paper: #f7f6f2;
+  --color-accent: #c65a33;
+  --breakpoint-md: 50rem;
+}
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 15px #c65a330c, 0 0 0 31px #c65a3306; }
+  50% { box-shadow: 0 0 0 22px #c65a3312, 0 0 0 42px #c65a3305; }
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}

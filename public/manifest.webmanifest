@@ -1,0 +1,11 @@
+{
+  "name": "Chadivi Vinipinchu — Read it to me",
+  "short_name": "Chadivi",
+  "description": "A listening companion for every printed page.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f2",
+  "theme_color": "#f7f6f2",
+  "icons": [{ "src": "icons/book.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
