@@ -4,6 +4,16 @@ Status: **manual release tests, not claimed passed**. Record device, Chrome vers
 network, language, tester, timestamps, and evidence. Use consenting adults/test
 identities until legal approval. Never record learner photos/audio as evidence.
 
+Usability update: a new device first asks which language is easiest to speak.
+Choose Telugu, Hindi, or English using the native-language buttons, or listen to
+the choices and speak a language name. Question, three-step guide, and Continue
+label must change together. The selected language sets speech recognition and
+explanations; page language remains automatic. Existing consent safeguards remain.
+The baseline now has an explicit localized Skip option: it does not write a
+fabricated baseline score, and the same signed-in device remembers that choice.
+Managed-preview checks confirmed the Telugu question and a switch to Hindi
+instructions/Continue without horizontal overflow. Speech accuracy is unmeasured.
+
 1. **New learner**: choose a language and tap “Get started”, without a code or PIN; hear consent; test that a
    minor cannot continue without approved method and one-time facilitator code.
    Enroll an adult or legally approved guardian; complete four baseline stages.
@@ -41,6 +51,16 @@ Additional gates: provider timeout at 8 seconds; no fallback bypass of kill
 switch/global cap; concurrent reservations never exceed configured slots;
 wrong-PIN throttling; unauthenticated Payload reads denied; coordinator cannot
 change group via client fields; app sign-out does not affect CMS admin login.
+
+Baseline regression: run `node --test tests/baseline.test.mjs`.
+Spaced “a b c d”, compact “ABCD”, and “ay bee see dee” must score
+four letters. Partial/wrong letters must not trigger early completion.
+In a managed-browser simulation, an interim-only “ABCD” result advanced to
+“home tree bird water” and started a second recognition session automatically.
+Speech/audio/session responses were mocked; no learner result was written.
+This proves the UI transition, not real-device speech accuracy. On Android,
+also test “Done reading”, missing final events, rejected permissions, delayed
+speech prompts, stale duplicate callbacks, and retry after a failed save.
 
 Reminder test: speak Friday/bank, require exact local date and 9 AM default
 confirmation before save. Test yes/no and notifications with app open. Closed-app

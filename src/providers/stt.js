@@ -23,6 +23,7 @@ export function providerListen(options, browserFallback) {
     recorder.onstop = async () => {
       release()
       if (cancelled) return
+      options.onProcessing?.()
       const blob = new Blob(chunks, { type: recorder.mimeType })
       chunks.length = 0
       try {
@@ -47,7 +48,7 @@ export function providerListen(options, browserFallback) {
     recorder.start()
     const stop = () => { if (recorder?.state === 'recording') recorder.stop() }
     finish = stop
-    timer = setTimeout(stop, 8000)
+    timer = setTimeout(stop, 10000)
     audioContext = new AudioContext()
     analyser = audioContext.createAnalyser(); analyser.fftSize = 512
     audioContext.createMediaStreamSource(stream).connect(analyser)
@@ -57,8 +58,8 @@ export function providerListen(options, browserFallback) {
       if (cancelled || recorder.state !== 'recording') return
       analyser.getFloatTimeDomainData(buffer)
       const rms = Math.sqrt(buffer.reduce((sum, n) => sum + n * n, 0) / buffer.length)
-      if (rms > 0.025) { heard = true; quietSince = performance.now() }
-      if (heard && performance.now() - quietSince > 900) { stop(); return }
+      if (rms > 0.012) { heard = true; quietSince = performance.now() }
+      if (heard && performance.now() - quietSince > 1800) { stop(); return }
       frame = requestAnimationFrame(sample)
     }
     frame = requestAnimationFrame(sample)

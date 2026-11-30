@@ -28,6 +28,7 @@ import Practice from './screens/Practice'
 import Reminders from './screens/Reminders'
 import Progress from './screens/Progress'
 import HelpfulPrompt from './components/HelpfulPrompt'
+import UsageGuide from './components/UsageGuide'
 
 const navigation = [
   ['home', 'home', 'Home'], ['reader', 'book', 'Read a page'],
@@ -39,6 +40,7 @@ export default function App() {
   const [state, dispatch] = useReducer(reducer, null, () => ({ ...initialState, settings: preference('settings', initialState.settings) }))
   const [line, setLine] = useState(prompt(initialState.settings.speaking, 'greeting'))
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   const [online, setOnline] = useState(navigator.onLine)
   const [scope, setScope] = useState('whole')
   const [indices, setIndices] = useState(null)
@@ -167,6 +169,8 @@ export default function App() {
   }
   async function beginListening(checkNoise = true) {
     stopEverything()
+    patch({ phase: 'preparing' })
+    setLine(prompt(current.current.settings.speaking, 'gettingReady'))
     if (checkNoise && !noiseChecked.current) {
       noiseChecked.current = true
       try {
@@ -179,6 +183,7 @@ export default function App() {
     const snapshot = current.current
     recognition.current = listen({
       speaking: snapshot.settings.speaking, page: snapshot.page?.language, practice: practise.current.active,
+      onProcessing: () => { patch({ phase: 'processing' }); setLine(prompt(current.current.settings.speaking, 'checkingSpeech')) },
       onInterim: text => setLine(text),
       onResult: (text, confidence) => { clearTimeout(pauseTimer.current); patch({ confidence }); handleSpeech(text, confidence) },
       onError: key => { setNotice(prompt(snapshot.settings.speaking, key)); say(key) },
@@ -418,11 +423,13 @@ export default function App() {
       </header>
       <main id="main" className="mx-auto max-w-310 px-5 pb-29 pt-7 md:px-10 md:pt-9 lg:pb-8">
         {settingsOpen && <LanguageSettings settings={state.settings} onChange={changeLanguage} onClose={() => setSettingsOpen(false)} />}
+        <button onClick={() => setGuideOpen(value => !value)} aria-expanded={guideOpen} className="mb-4 flex min-h-11 items-center gap-2 rounded-full border border-[#cdd8c2] bg-white px-4 text-sm focus-visible:ring-2"><Icon name="help" className="h-4 w-4" />{prompt(state.settings.speaking, 'guideTitle')}</button>
+        {guideOpen && <UsageGuide locale={state.settings.speaking} onClose={() => { stopEverything(); patch({ phase: 'idle' }); setGuideOpen(false) }} onHear={() => sayText(['howToUse', 'photoStep', 'listenStep', 'helpStep'].map(key => prompt(state.settings.speaking, key)).join(' '))} />}
         {!online && <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{prompt(state.settings.speaking, 'offline')}</div>}
         {notice && <div role="status" className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#d8ddcc] bg-[#eff1e8] px-4 py-2 text-sm leading-6"><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss notice" className="flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:ring-2"><Icon name="close" className="h-4 w-4" /></button></div>}
         {helpful && <HelpfulPrompt text={prompt(state.settings.speaking, 'helpful')} onAnswer={answerHelpful} />}
         {deleteConfirm && <section className="mb-5 rounded-2xl border border-[#ddbca1] bg-[#fcf1e7] p-5"><p className="text-lg leading-8">{prompt(state.settings.speaking, 'deleteConfirm')}</p><div className="mt-4 flex flex-wrap gap-3"><button onClick={() => { pending.current = null; setDeleteConfirm(false); withdraw() }} className="min-h-12 rounded-full bg-[#a34d2d] px-6 text-white focus-visible:ring-2">Yes, delete my data</button><button onClick={() => { pending.current = null; setDeleteConfirm(false); say('cancelled') }} className="min-h-12 rounded-full border border-[#c8ad95] px-6 focus-visible:ring-2">No, keep my data</button></div></section>}
-        {state.screen === 'home' && <Home state={state} onMic={mic} onRelease={() => { finishListening(); patch({ phase: 'idle' }) }} onNavigate={navigate} onDemo={loadDemo} onHelp={() => { setSettingsOpen(true); say('choose') }} line={line} />}
+        {state.screen === 'home' && <Home state={state} onMic={mic} onRelease={() => { finishListening(); patch({ phase: 'idle' }) }} onNavigate={navigate} onDemo={loadDemo} onHelp={() => setGuideOpen(true)} line={line} />}
         {state.screen === 'capture' && <Capture onCapture={onCapture} onDemo={loadDemo} say={say} busy={state.phase === 'ocr'} progress={ocrProgress} trigger={captureTrigger} />}
         {state.screen === 'reader' && <Reader state={state} onRead={startRead} onStop={() => { stopEverything(); patch({ phase: 'idle' }) }} onExplain={explainPage} onPractice={startPractice} onScope={selectScope} scope={scope} chooseLine={chooseLine} onDemo={loadDemo} explanation={explanation} onDelete={() => navigate('home')} />}
         {state.screen === 'practice' && <Practice state={state} marks={marks} onStart={startPractice} onDemo={loadDemo} onFinish={finishPractice} started={started} finished={finished} onMic={() => beginListening(false)} onWord={index => sayText(state.page.words[index].text, state.page.language)} />}
