@@ -27,14 +27,14 @@ export function providerListen(options, browserFallback) {
       const blob = new Blob(chunks, { type: recorder.mimeType })
       chunks.length = 0
       try {
-        const chain = [...new Set([options.speaking, options.page, 'en'].filter(id => id && id !== 'auto'))]
+        const chain = [...new Set([options.practice ? options.page : options.speaking, options.speaking, options.page, 'en'].filter(id => id && id !== 'auto'))]
         for (let i = 0; i < chain.length; i++) {
           const form = new FormData()
           form.set('file', blob, 'speech.webm'); form.set('language_code', language(chain[i]).locale)
           const result = await api('stt', form, { signal: abort.signal })
           if (cancelled) return
           if (result.transcript && (result.confidence == null || result.confidence >= 0.6 || i === chain.length - 1)) {
-            options.onResult(result.transcript, result.confidence ?? 0.59); return
+            options.onResult(result.transcript, result.confidence); return
           }
           event('recognition_retries', { category: 'stt', value: i + 1 })
         }
@@ -46,9 +46,10 @@ export function providerListen(options, browserFallback) {
       }
     }
     recorder.start()
+    options.onReady?.()
     const stop = () => { if (recorder?.state === 'recording') recorder.stop() }
     finish = stop
-    timer = setTimeout(stop, 10000)
+    timer = setTimeout(stop, options.practice ? 25000 : 10000)
     audioContext = new AudioContext()
     analyser = audioContext.createAnalyser(); analyser.fftSize = 512
     audioContext.createMediaStreamSource(stream).connect(analyser)
@@ -59,7 +60,7 @@ export function providerListen(options, browserFallback) {
       analyser.getFloatTimeDomainData(buffer)
       const rms = Math.sqrt(buffer.reduce((sum, n) => sum + n * n, 0) / buffer.length)
       if (rms > 0.012) { heard = true; quietSince = performance.now() }
-      if (heard && performance.now() - quietSince > 1800) { stop(); return }
+      if (heard && performance.now() - quietSince > (options.practice ? 2400 : 1800)) { stop(); return }
       frame = requestAnimationFrame(sample)
     }
     frame = requestAnimationFrame(sample)

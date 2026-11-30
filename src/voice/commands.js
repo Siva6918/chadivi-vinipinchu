@@ -1,4 +1,5 @@
 import { languages } from '../config/languages'
+import { isGreeting } from './greetings.js'
 const variants = {
   delete: ['delete my data', 'erase my data', 'నా వివరాలు తొలగించు', 'నా డేటా తొలగించు', 'मेरा डेटा मिटाओ', 'मेरा डाटा हटाओ'],
   photo: ['take a photo', 'take photo', 'camera', 'capture', 'take', 'ఫోటో', 'ఫోటో తీయి', 'ఫోటో తీయండి', 'फोटो', 'तस्वीर', 'படம்', 'ಚಿತ್ರ', 'ছবি'],
@@ -20,6 +21,7 @@ const variants = {
 }
 export function command(text) {
   const value = text.toLowerCase().trim()
+  if (isGreeting(value)) return { intent: 'greeting' }
   // Reminder sentences often contain "take", which must not open the camera.
   if (variants.reminder.some(word => value.includes(word))) return { intent: 'reminder' }
   for (const item of languages) {

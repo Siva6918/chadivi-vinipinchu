@@ -11,6 +11,7 @@ import { transcribe } from './routes/stt'
 import { synthesize } from './routes/tts'
 import { scanPage } from './routes/ocr'
 import { explainDocument } from './routes/explain'
+import { assistantReply } from './routes/assistant'
 
 const noStore = { 'Cache-Control': 'private, no-store' }
 const response = value => Response.json(value, { headers: noStore })
@@ -20,6 +21,7 @@ export async function handle(request, context) {
     const { action } = await context.params
     if (request.method === 'GET') {
       if (action === 'health') return response({ ok: true, version: 'pilot-1', time: new Date().toISOString() })
+      if (action === 'capabilities') return response({ ocr: Boolean(process.env.DOCUMENT_AI_URL && process.env.SARVAM_API_KEY), assistant: Boolean(process.env.APP_OPENAI_API_KEY) })
       if (action === 'session') {
         const user = await appAuth.current()
         if (!user || user.status !== 'active') return response({ user: null })
@@ -82,6 +84,14 @@ export async function handle(request, context) {
       const found = await payload.find({ collection: 'pilot-reminders', user, overrideAccess: false, where: { clientId: { equals: clientId } }, limit: 1 })
       if (!found.docs.length) await payload.create({ collection: 'pilot-reminders', user, overrideAccess: false, data: { clientId, text: cleanText(body.text, 300), dueAt: body.date } })
       return response({ saved: true })
+    }
+    if (action === 'assistant') {
+      const body = await jsonBody(request, 5000)
+      if (!locales.has(body.locale)) throw new PilotError('invalid')
+      const text = cleanText(body.text, 1200)
+      if (!process.env.APP_OPENAI_API_KEY) return response({ available: false })
+      await reserveProvider(payload, user, 'explain')
+      return response(await assistantReply(text, body.locale, body.hasPage === true))
     }
     if (!['stt', 'tts', 'ocr', 'explain'].includes(action)) throw new PilotError('notFound', 404)
     if (action === 'stt') {

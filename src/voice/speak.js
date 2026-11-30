@@ -16,6 +16,12 @@ export async function speak(text, id, { rate = 0.8, onBoundary, onMissing, promp
   controller = abort
   if (promptKey && await recordedPrompt(id, promptKey, abort.signal)) return true
   if (abort.signal.aborted) return false
+  // Use an available native voice without a network round trip.
+  // Never substitute an unrelated language voice.
+  const triedNative = window.speechSynthesis?.getVoices().some(voice => voice.lang.toLowerCase().startsWith(id))
+  if (triedNative) {
+    if (await browserSpeak(text, id, { rate, onBoundary, onMissing })) return true
+  }
   const chunks = text.match(/.{1,230}(?:\s|$)|.{1,230}/gu) || [text]
   let offset = 0
   for (const chunk of chunks) {
@@ -25,6 +31,7 @@ export async function speak(text, id, { rate = 0.8, onBoundary, onMissing, promp
     try { cloud = await cloudSpeech(chunk, id, { signal: abort.signal, rate, onBoundary: boundary }) }
     catch (error) { onMissing?.(); return false }
     if (!cloud) {
+      if (triedNative) { onMissing?.(); return false }
       const ok = await browserSpeak(chunk, id, { rate, onBoundary: boundary, onMissing })
       if (!ok) return false
     }
@@ -46,14 +53,25 @@ function browserSpeak(text, id, { rate, onBoundary, onMissing }) {
     return Promise.resolve(false)
   }
   return new Promise(resolve => {
-    pendingResolve = resolve
+    let startTimer, endTimer, settled = false
+    const done = value => {
+      if (settled) return
+      settled = true; clearTimeout(startTimer); clearTimeout(endTimer)
+      pendingResolve = null; resolve(value)
+    }
+    pendingResolve = () => done(false)
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = language(id).locale
     if (voice) utterance.voice = voice
     utterance.rate = rate
     utterance.onboundary = event => onBoundary?.(event.charIndex)
-    utterance.onend = () => { pendingResolve = null; resolve(true) }
-    utterance.onerror = () => { pendingResolve = null; resolve(false) }
+    startTimer = setTimeout(() => { done(false); speechSynthesis.cancel() }, 1800)
+    utterance.onstart = () => {
+      clearTimeout(startTimer)
+      endTimer = setTimeout(() => { done(false); speechSynthesis.cancel() }, Math.max(10000, text.length * 150))
+    }
+    utterance.onend = () => done(true)
+    utterance.onerror = () => done(false)
     speechSynthesis.speak(utterance)
   })
 }

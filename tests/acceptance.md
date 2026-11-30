@@ -4,6 +4,46 @@ Status: **manual release tests, not claimed passed**. Record device, Chrome vers
 network, language, tester, timestamps, and evidence. Use consenting adults/test
 identities until legal approval. Never record learner photos/audio as evidence.
 
+Responsiveness regressions: verify natural unknown reading requests reach the
+assistant only when configured/authenticated, respect explanation limits, and
+cannot produce arbitrary actions or scores. Verify the scanner prepares before
+capture, manual page-language selection loads one pack, repeat scans reuse the
+worker, and Home releases it. Compare cold/warm timings; do not assume a pass.
+For Chrome practice, verify live transcript/preview before the final response,
+the explicit end-speaking control, final score persistence, and fallback when
+browser recognition fails. Provisional colours must not be presented as final.
+
+Greeting/transcript regression: say “hi hello” outside practice. Require an
+immediate visible greeting reply once recognition returns, a retained “What I
+heard” transcript, and a separate retained “My reply” bubble. Yes after the
+greeting offers the camera. Preparing, Listening and Checking must be distinct.
+Short Chrome commands now use live browser recognition first, with cloud retry
+on recognition service errors; reading practice keeps longer cloud capture.
+The noise sample no longer blocks recognition startup. Fixed prompt playback has
+a bounded startup wait, remembers missing files for the current page, and uses
+an installed matching-language native voice before live cloud synthesis.
+Latency and actual microphone accuracy still require target-device measurement.
+Managed-preview simulation verified a click→“hi hello” result with 95% fixture
+confidence, a retained greeting reply, separate transcript/reply panels, and no
+horizontal overflow. Speech/audio were mocked; no cloud-provider or physical-mic
+accuracy claim follows. Missing provider confidence is no longer replaced with
+an invented percentage; non-greeting actions still require confirmation.
+
+Photo-first update: Home has a prominent scan button. Read/Practice without a page
+opens Capture, not a demo-only dead end. Capture offers live preview, native phone
+camera input, and gallery upload. After scanning, Reader exposes Read to me and
+Check my reading as equal primary actions, plus the OCR text for review.
+Practice recognizes in the page language first. Cloud capture allows up to 25
+seconds and waits 2.4 seconds after speech; browser recognition accumulates final
+segments before evaluation. This is not gapless streaming: cloud processing
+temporarily stops recording, and that interval is shown as checking. Wait for the
+listening state before continuing. Real fast-speech accuracy remains unverified.
+Run `node --test tests/practice.test.mjs` for whole-phrase alignment regressions.
+Managed-preview checks verified a visible Home scan button, navigation to Capture,
+enabled native-camera/gallery inputs even when live camera access fails, and both
+Read to me / Check my reading actions plus text review on a demo document. No
+physical photograph or real microphone/provider accuracy was tested.
+
 Usability update: a new device first asks which language is easiest to speak.
 Choose Telugu, Hindi, or English using the native-language buttons, or listen to
 the choices and speak a language name. Question, three-step guide, and Continue

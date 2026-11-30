@@ -1,8 +1,9 @@
 import { api, cloudAvailable, fallback } from './client'
 import { language, detectLanguage } from '../config/languages'
 import { recognize as localOCR } from '../vision/ocr'
+import { capabilities } from './capabilities'
 export async function recognize(canvas, preferred, onProgress) {
-  if (cloudAvailable()) {
+  if (cloudAvailable() && (await capabilities()).ocr) {
     try {
       const image = canvas.toDataURL('image/jpeg', 0.72)
       const data = await api('ocr', { image, locale: language(preferred === 'auto' ? 'te' : preferred).locale })

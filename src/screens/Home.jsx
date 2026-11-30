@@ -26,6 +26,10 @@ export default function Home({ state, onMic, onRelease, onNavigate, onDemo, onHe
       <h1 className="text-[34px] font-medium leading-tight tracking-[-1.4px] text-ink md:text-[43px]">Every page has a voice<span className="text-accent">.</span></h1>
       <p className="mt-3 text-base leading-7 text-muted">Read it. Understand it. Make it yours. <span className="hidden md:inline">Just by speaking.</span></p>
     </section>
+    <section className="rounded-2xl border border-[#d5dfc9] bg-[#eaf0e1] p-5 md:p-6" aria-label="Scan your printed page">
+      <p lang={state.settings.speaking} className="mb-4 text-lg leading-8">{prompt(state.settings.speaking, 'scanFlow')}</p>
+      <button onClick={() => onNavigate('capture')} className="flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-accent px-5 text-xl font-semibold text-white focus-visible:ring-2 focus-visible:ring-offset-2"><Icon name="camera" className="h-7 w-7" />{prompt(state.settings.speaking, 'scanPage')}</button>
+    </section>
     <section className="grid gap-5 lg:grid-cols-[1.24fr_1fr]" aria-label="Start reading">
       <div className="flex min-h-87 flex-col items-center justify-between rounded-[22px] border border-[#e1e2d8] bg-white px-5 pb-5 pt-6">
         <span className="flex items-center gap-2 rounded-full bg-[#f4f5ef] px-3 py-1.5 text-xs font-medium text-[#5e6e52]"><span className={`h-1.5 w-1.5 rounded-full ${state.phase === 'listening' ? 'bg-accent motion-safe:animate-pulse' : 'bg-[#728659]'}`} />{state.phase === 'listening' ? 'Listening to you' : state.phase === 'speaking' ? 'Speaking to you' : 'A little help. A lot of possibility.'}</span>

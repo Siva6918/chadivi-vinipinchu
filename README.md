@@ -1,5 +1,28 @@
 # Chadivi Vinipinchu · Read it to me
 
+## Responsiveness update
+
+Natural requests not matched locally can now use the authenticated
+`/api/pilot/assistant` endpoint with the existing server-only OpenAI key. It
+supports only allowlisted reading/help actions and short replies, shares the
+explanation budget/kill switch, and cannot supply reading scores. No document
+photo/audio is sent to this conversation endpoint. If not configured or offline,
+the UI explicitly says AI chat is unavailable. Public `/api/pilot/capabilities`
+exposes configuration booleans, never keys; it is not a provider-health guarantee.
+
+Chrome live recognition is now tried first for both commands and practice.
+Provisional word feedback appears while reading, clearly labelled as a preview.
+It is not saved as a final score. Cloud capture remains a fallback, not gapless
+streaming. Use “I finished speaking” to request evaluation without waiting.
+Real recognition accuracy and timings still need target-device measurement.
+
+OCR models prepare during camera framing and one worker is reused for consecutive
+scans. It is terminated on Home/unmount to release in-memory page data.
+Choose the actual page language on Capture to load one model instead of all three.
+Auto detection still needs all three packs and can be slow on first download.
+An unconfigured cloud OCR route is skipped rather than called before local OCR.
+No claim of four-second cold OCR or physical-device verification is made.
+
 Voice-first pilot implementation for Telugu, Hindi, and English. **Not cleared for real-child deployment yet.** See release gates below. The connected Make backend requires Next.js + Payload; the original Vite UI was preserved and ported into this runtime, rather than adding an incompatible second Express/Postgres server.
 
 ## Setup
